@@ -61,8 +61,10 @@ jobs:
           npm --prefix client install
           npm i -D @capacitor/cli@^8
           npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/camera@^8 @capacitor/app@^8 @capawesome/capacitor-file-picker@^8 @capacitor/share@^8 @capacitor/filesystem@^8
-          # Health Connect: daily steps + active calories (client/src/api/healthConnect.ts)
-          npm i capacitor-health@^8
+          # Health Connect (client/src/api/healthConnect.ts). 2026-11-22: @capgo/capacitor-health (native name 'Health')
+          # replaces capacitor-health: it also reads heart rate, sleep, SpO2, blood pressure, temperature, weight and
+          # breathing rate that any watch app shares with Health Connect. Pinned to an exact version.
+          npm i @capgo/capacitor-health@8.13.0
 
       - name: Build web app
         env:
@@ -99,10 +101,21 @@ jobs:
           # become Android permission prompts. Hardware marked optional so tablets/
           # phones without them can still install.
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n</manifest>#' $M
-          # Health Connect (capacitor-health): read steps + active calories, the rationale activity
-          # (Android 13 and lower) and its Android 14+ alias, and the package query.
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.health.READ_STEPS" />\n    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />\n    <queries><package android:name="com.google.android.apps.healthdata" /></queries>\n</manifest>#' $M
-          sed -i 's#</application>#        <activity android:name="com.fit_up.health.capacitor.PermissionsRationaleActivity" android:exported="true"><intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter></activity>\n        <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity="com.fit_up.health.capacitor.PermissionsRationaleActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE"><intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent-filter></activity-alias>\n    </application>#' $M
+          # Health Connect (@capgo/capacitor-health): the plugin's own manifest adds the READ permissions, the
+          # rationale activity (Android 13 and lower), its Android 14+ alias and the package query. MedDroid only
+          # READS, so every WRITE permission (and reads we never use) is removed again here.
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"#' $M
+          RM=""
+          for t in STEPS DISTANCE ACTIVE_CALORIES_BURNED HEART_RATE WEIGHT SLEEP RESPIRATORY_RATE OXYGEN_SATURATION RESTING_HEART_RATE HEART_RATE_VARIABILITY VO2_MAX BLOOD_PRESSURE BLOOD_GLUCOSE BODY_TEMPERATURE HEIGHT FLOORS_CLIMBED BODY_FAT BASAL_BODY_TEMPERATURE BASAL_METABOLIC_RATE TOTAL_CALORIES_BURNED MINDFULNESS HYDRATION NUTRITION EXERCISE; do
+            RM="$RM    <uses-permission android:name=\"android.permission.health.WRITE_$t\" tools:node=\"remove\" />\n"
+          done
+          for t in VO2_MAX BLOOD_GLUCOSE HEIGHT FLOORS_CLIMBED BODY_FAT BASAL_BODY_TEMPERATURE BASAL_METABOLIC_RATE MINDFULNESS HYDRATION NUTRITION EXERCISE; do
+            RM="$RM    <uses-permission android:name=\"android.permission.health.READ_$t\" tools:node=\"remove\" />\n"
+          done
+          sed -i "s#</manifest>#$RM</manifest>#" $M
+          # The privacy policy Health Connect shows from its permission screen.
+          S=android/app/src/main/res/values/strings.xml
+          sed -i 's#</resources>#    <string name="health_connect_privacy_policy_url">https://medicalandroid.com/privacy</string>\n</resources>#' $S
           # Health Connect's client library needs Android 8 (API 26) or newer.
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/' android/variables.gradle
           grep -n "permission\|uses-feature\|health" $M
