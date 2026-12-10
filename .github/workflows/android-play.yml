@@ -280,7 +280,8 @@ jobs:
               --title "MedDroid Android app (newest build)" --notes "The newest MedDroid Android app (APK). Replaced on every build."
           gh release upload android-latest out/meddroid.apk --clobber --repo "$GITHUB_REPOSITORY"
           echo "✅ https://github.com/$GITHUB_REPOSITORY/releases/download/android-latest/meddroid.apk"
-          if [ "$SIZE" -ge 99000000 ]; then echo "::warning::The APK is $((SIZE / 1048576)) MB: too big for a repo file, so only the release asset was updated."; exit 0; fi
+          # GitHub refuses repo files over 100 MiB (104,857,600 bytes); keep a small margin.
+          if [ "$SIZE" -ge 104000000 ]; then echo "::warning::The APK is $((SIZE / 1048576)) MB: too big for a repo file, so only the release asset was updated."; exit 0; fi
           cp out/meddroid-beta.apk pubrepo/meddroid-beta.apk
           # The website's download (Add a device, download buttons) serves meddroid.apk: keep it on the newest
           # build too, since the private repo's android-apk.yml can't run (billing limit).
