@@ -90,6 +90,9 @@ jobs:
           # Only folders the app never links to. The English medicines/ and diseases/ guides and social/ STAY:
           # the app's footer, Timeline and admin pages link to them (founder 2026-11-17: "don't break anything").
           rm -rf tips sitemap.xml sitemap*.xml
+          # 2026-12-10 (APK reached 324 MB): marketing videos/posters for social media (social/mcm, posters/; the website
+          # and the MCM admin use their https://medicalandroid.com/ copies) and two folders no page uses (therapy/, approved/).
+          rm -rf social/mcm posters therapy approved
           # translated SEO sections (ar bn fr hi ja mr ms ta te ur): top-level folders with their own medicines/ or diseases/ pages
           for d in */; do d="${d%/}"; case "$d" in medicines|diseases) continue;; esac; if [ -d "$d/medicines" ] || [ -d "$d/diseases" ]; then rm -rf "$d"; fi; done
           test -d medicines && test -d diseases
