@@ -223,7 +223,10 @@ jobs:
           cd android
           chmod +x gradlew
           TASKS="assembleDebug"
-          [ "$HAS_KEY" = "1" ] && TASKS="assembleDebug bundleRelease"
+          # 2026-12-11: the published APK is now the RELEASE build signed with the upload key. The debug APK was signed
+          # with a throwaway key that is different on every CI run, so a phone that had any earlier MedDroid APK refused
+          # the new one ("App not installed as package conflicts with an existing package").
+          [ "$HAS_KEY" = "1" ] && TASKS="assembleRelease bundleRelease"
           set +e
           for i in 1 2; do
             ./gradlew $TASKS --no-daemon --stacktrace 2>&1 | tee ../gradle.log
@@ -240,7 +243,10 @@ jobs:
       - name: Collect outputs
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/meddroid-beta.apk
+          if [ "$HAS_KEY" = "1" ]; then cp android/app/build/outputs/apk/release/app-release.apk out/meddroid-beta.apk
+          else cp android/app/build/outputs/apk/debug/app-debug.apk out/meddroid-beta.apk; fi
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          [ -n "$APKSIGNER" ] && "$APKSIGNER" verify --print-certs out/meddroid-beta.apk | grep -i "SHA-256" || true
           if [ "$HAS_KEY" = "1" ]; then cp android/app/build/outputs/bundle/release/app-release.aab out/meddroid-release.aab; fi
           ls -la out
           rm -f android/app/upload.jks

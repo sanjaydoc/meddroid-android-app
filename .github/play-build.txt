@@ -1,1 +1,1 @@
-build 2026-12-10T18:29:29Z publish raw meddroid.apk too (limit is 100 MiB)
+build 2026-12-11T05:14:59Z APK signed with the upload key (stable signature)
