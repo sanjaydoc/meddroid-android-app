@@ -68,6 +68,10 @@ jobs:
           # Worldwide Marathon (2026-12-10, founder-approved mock MGE7DNSBU3X4PJXBiFamGp): run tracking that keeps going
           # with the screen off (foreground service + notification) and the Android 13+ notification permission prompt.
           npm i @capacitor-community/background-geolocation@1.3.1 @capacitor/local-notifications@^8
+          # Watch connect + Watch Decode (2026-12-12, founder-approved mock ARhZTgj3dZNHaYj8REHKv2): native Bluetooth LE
+          # (native name 'BluetoothLe', client/src/api/watchTeachBle.ts) so the app can list every data channel of a
+          # watch. The plugin's own manifest adds BLUETOOTH_SCAN / BLUETOOTH_CONNECT (location is already declared).
+          npm i @capacitor-community/bluetooth-le@8.1.3
 
       - name: Build web app
         env:
@@ -169,6 +173,8 @@ jobs:
           }
           JAVA
           npx cap sync android
+          # The Bluetooth plugin must be part of the Android project (Watch connect / Watch Decode).
+          grep -q "bluetooth-le" android/capacitor.settings.gradle || { echo "::error::bluetooth-le plugin missing from the Android project"; exit 1; }
 
       - name: Generate app icon + splash (MedDroid)
         run: |

@@ -1,1 +1,1 @@
-build 2026-12-11T05:14:59Z APK signed with the upload key (stable signature)
+build 2026-12-12T16:24:06Z Watch connect + Watch Decode: Bluetooth LE plugin
