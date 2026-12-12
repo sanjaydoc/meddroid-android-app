@@ -1,1 +1,1 @@
-build 2026-12-12T21:09:04Z Activity rings card + Add vitals + Connect my phone button fix
+build 2026-12-12T21:57:02Z Get started opens Account Overview
