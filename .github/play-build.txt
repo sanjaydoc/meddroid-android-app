@@ -1,1 +1,1 @@
-build 2026-12-12T19:31:23Z first build signed with the permanent MedDroid key
+build 2026-12-12T21:09:04Z Activity rings card + Add vitals + Connect my phone button fix
