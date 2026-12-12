@@ -1,1 +1,1 @@
-build 2026-12-12T21:57:02Z Get started opens Account Overview
+build 2026-12-12T22:16:13Z single Start walk or run button, app-wide counting
