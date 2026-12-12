@@ -1,1 +1,1 @@
-build 2026-12-12T22:16:13Z single Start walk or run button, app-wide counting
+build 2026-12-12T22:39:48Z Health Connect page without the Connect a device panel
