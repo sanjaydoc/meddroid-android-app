@@ -1,1 +1,1 @@
-build 2026-12-14T10:58:54Z Game posters on Play tab, daily games and Marketplace
+build 2026-12-15T02:50:25Z steps remembered per account (no overwrite before first sync) + Health dock fix + verify-email v2
