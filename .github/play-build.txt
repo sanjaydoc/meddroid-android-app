@@ -1,1 +1,2 @@
 build 2026-12-15T06:37:27Z 25 website languages
+2026-12-16 APK sign-up email link fix (confirm links -> medicalandroid.com)
