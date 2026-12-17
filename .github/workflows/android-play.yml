@@ -60,7 +60,7 @@ jobs:
           npm install
           npm --prefix client install
           npm i -D @capacitor/cli@^8
-          npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/camera@^8 @capacitor/app@^8 @capawesome/capacitor-file-picker@^8 @capacitor/share@^8 @capacitor/filesystem@^8
+          npm i @capacitor/core@^8 @capacitor/android@^8 @capacitor/camera@^8 @capacitor/app@^8 @capawesome/capacitor-file-picker@^8 @capacitor/share@^8 @capacitor/filesystem@^8 @capacitor/app-launcher@^8
           # Health Connect (client/src/api/healthConnect.ts). 2026-11-22: @capgo/capacitor-health (native name 'Health')
           # replaces capacitor-health: it also reads heart rate, sleep, SpO2, blood pressure, temperature, weight and
           # breathing rate that any watch app shares with Health Connect. Pinned to an exact version.
@@ -119,6 +119,8 @@ jobs:
             RM="$RM    <uses-permission android:name=\"android.permission.health.READ_$t\" tools:node=\"remove\" />\n"
           done
           sed -i "s#</manifest>#$RM</manifest>#" $M
+          # Open Gmail button (VerifyEmail): AppLauncher opens the Gmail app by package name; Android 11+ needs it listed here.
+          grep -q 'com.google.android.gm' $M || sed -i 's#</manifest>#    <queries><package android:name="com.google.android.gm" /></queries>\n</manifest>#' $M
           # The privacy policy Health Connect shows from its permission screen.
           S=android/app/src/main/res/values/strings.xml
           sed -i 's#</resources>#    <string name="health_connect_privacy_policy_url">https://medicalandroid.com/privacy</string>\n</resources>#' $S
